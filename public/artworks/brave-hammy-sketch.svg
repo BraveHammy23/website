@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Brave Hammy character sketch">
+  <rect width="800" height="600" fill="#f7f5f0"/>
+  <rect x="36" y="36" width="728" height="528" fill="none" stroke="#d8d2c5" stroke-width="2"/>
+  <!-- Soft sun circle -->
+  <circle cx="400" cy="275" r="145" fill="#efe6d5"/>
+  <!-- Cute heroic hamster silhouette with cape -->
+  <path d="M295 365 C250 385, 225 435, 235 468 L365 445 Z" fill="#d9534f" opacity="0.88"/>
+  <!-- Ears -->
+  <circle cx="332" cy="195" r="34" fill="#e5b985" stroke="#23201c" stroke-width="5"/>
+  <circle cx="332" cy="195" r="17" fill="#f2c6c2"/>
+  <circle cx="468" cy="195" r="34" fill="#e5b985" stroke="#23201c" stroke-width="5"/>
+  <circle cx="468" cy="195" r="17" fill="#f2c6c2"/>
+  <!-- Body & head -->
+  <ellipse cx="400" cy="340" rx="108" ry="125" fill="#e8be8c" stroke="#23201c" stroke-width="5"/>
+  <ellipse cx="400" cy="378" rx="68" ry="74" fill="#fbf7f0"/>
+  <!-- Eyes -->
+  <circle cx="362" cy="265" r="11" fill="#23201c"/>
+  <circle cx="358" cy="261" r="3.5" fill="#ffffff"/>
+  <circle cx="438" cy="265" r="11" fill="#23201c"/>
+  <circle cx="434" cy="261" r="3.5" fill="#ffffff"/>
+  <!-- Cheeks & nose -->
+  <ellipse cx="335" cy="292" rx="18" ry="11" fill="#f1b4b0" opacity="0.75"/>
+  <ellipse cx="465" cy="292" rx="18" ry="11" fill="#f1b4b0" opacity="0.75"/>
+  <polygon points="392,282 408,282 400,293" fill="#23201c"/>
+  <path d="M386 300 Q400 314 414 300" fill="none" stroke="#23201c" stroke-width="4" stroke-linecap="round"/>
+  <!-- Pencil held in paw -->
+  <line x1="472" y1="365" x2="565" y2="270" stroke="#23201c" stroke-width="10" stroke-linecap="round"/>
+  <line x1="472" y1="365" x2="565" y2="270" stroke="#f0c05a" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="562,273 576,259 569,280" fill="#23201c"/>
+  <text x="400" y="528" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#7a7368" letter-spacing="2">SAMPLE CHARACTER SKETCH</text>
+</svg>

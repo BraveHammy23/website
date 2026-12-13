@@ -1,11 +1,284 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const artworks = (await getCollection('artworks')).sort(
+	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+const formatDate = (date: Date) =>
+	new Intl.DateTimeFormat('en-US', {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric',
+		timeZone: 'UTC',
+	}).format(date);
 ---
 
-<Layout>
-	<Welcome />
+<Layout
+	title="Hammy's Gallery"
+	description="A clean, minimal gallery of drawings, art, and comics by Hammy."
+>
+	<div class="page">
+		<header class="site-header">
+			<div class="header-inner">
+				<div>
+					<h1 class="gallery-title">Hammy's Gallery</h1>
+					<p class="gallery-bio">Drawings, sketches, and original comics.</p>
+				</div>
+				<nav class="site-nav" aria-label="Primary">
+					<a href="#gallery">Gallery</a>
+					<a href="#about">About</a>
+				</nav>
+			</div>
+		</header>
+
+		<main>
+			<section id="gallery" class="gallery-section" aria-label="Artwork Gallery">
+				<div class="museum-grid">
+					{
+						artworks.map((piece) => (
+							<article class="artwork-card">
+								<figure class="artwork-figure">
+									<div class="artwork-frame">
+										<img
+											src={piece.data.image}
+											alt={piece.data.alt}
+											loading="lazy"
+											decoding="async"
+										/>
+									</div>
+									<figcaption class="artwork-plaque">
+										<div class="plaque-header">
+											<h2 class="artwork-title">{piece.data.title}</h2>
+											<time
+												class="artwork-date"
+												datetime={piece.data.date.toISOString().slice(0, 10)}
+											>
+												{formatDate(piece.data.date)}
+											</time>
+										</div>
+										<p class="artwork-caption">{piece.data.caption}</p>
+									</figcaption>
+								</figure>
+							</article>
+						))
+					}
+				</div>
+			</section>
+
+			<section id="about" class="about-section" aria-labelledby="about-heading">
+				<div class="about-inner">
+					<h2 id="about-heading" class="about-heading">About the Artist</h2>
+					<p class="about-text">
+						Welcome to Hammy's Gallery — a quiet little corner of the internet where I share
+						my drawings, character sketches, and comics as I make them. New pieces go up
+						whenever inspiration strikes!
+					</p>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<p>&copy; {new Date().getFullYear()} Hammy's Gallery</p>
+		</footer>
+	</div>
 </Layout>
+
+<style>
+	.page {
+		max-width: 1120px;
+		margin: 0 auto;
+		padding: 0 1.5rem;
+	}
+
+	/* Minimal Header */
+	.site-header {
+		padding: 3.5rem 0 2.25rem;
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.header-inner {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1.5rem;
+		flex-wrap: wrap;
+	}
+
+	.gallery-title {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+		font-weight: 400;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+		color: var(--text-ink);
+	}
+
+	.gallery-bio {
+		margin: 0.45rem 0 0;
+		font-size: 1rem;
+		color: var(--text-muted);
+	}
+
+	.site-nav {
+		display: flex;
+		gap: 1.5rem;
+	}
+
+	.site-nav a {
+		font-size: 0.925rem;
+		color: var(--text-muted);
+		text-decoration: none;
+		padding-bottom: 2px;
+		border-bottom: 1px solid transparent;
+		transition: color 0.15s ease, border-color 0.15s ease;
+	}
+
+	.site-nav a:hover,
+	.site-nav a:focus-visible {
+		color: var(--text-ink);
+		border-bottom-color: var(--text-ink);
+	}
+
+	/* Museum Grid */
+	.gallery-section {
+		padding: 3.25rem 0 4rem;
+	}
+
+	.museum-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2.5rem;
+	}
+
+	.artwork-card {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-hairline);
+		border-radius: 6px;
+		overflow: hidden;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.artwork-card:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 12px 28px -12px rgba(24, 24, 27, 0.12);
+	}
+
+	.artwork-figure {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+	}
+
+	.artwork-frame {
+		background: var(--bg-mat);
+		padding: 1.25rem;
+		aspect-ratio: 4 / 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.artwork-frame img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		border-radius: 2px;
+	}
+
+	.artwork-plaque {
+		padding: 1.25rem 1.4rem 1.4rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+
+	.plaque-header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.artwork-title {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: 1.15rem;
+		font-weight: 400;
+		color: var(--text-ink);
+	}
+
+	.artwork-date {
+		font-size: 0.82rem;
+		color: var(--text-subtle);
+		white-space: nowrap;
+	}
+
+	.artwork-caption {
+		margin: 0;
+		font-size: 0.92rem;
+		color: var(--text-muted);
+		line-height: 1.55;
+	}
+
+	/* About Section */
+	.about-section {
+		padding: 3rem 0;
+		border-top: 1px solid var(--border-hairline);
+	}
+
+	.about-inner {
+		max-width: 640px;
+	}
+
+	.about-heading {
+		margin: 0 0 0.75rem;
+		font-family: var(--font-serif);
+		font-size: 1.35rem;
+		font-weight: 400;
+		color: var(--text-ink);
+	}
+
+	.about-text {
+		margin: 0;
+		font-size: 0.98rem;
+		color: var(--text-muted);
+		line-height: 1.7;
+	}
+
+	/* Footer */
+	.site-footer {
+		padding: 2rem 0 3rem;
+		border-top: 1px solid var(--border-hairline);
+		font-size: 0.85rem;
+		color: var(--text-subtle);
+	}
+
+	.site-footer p {
+		margin: 0;
+	}
+
+	@media (max-width: 760px) {
+		.site-header {
+			padding: 2.25rem 0 1.5rem;
+		}
+
+		.gallery-section {
+			padding: 2rem 0 2.75rem;
+		}
+
+		.museum-grid {
+			grid-template-columns: 1fr;
+			gap: 1.75rem;
+		}
+
+		.artwork-frame {
+			padding: 0.85rem;
+		}
+	}
+</style>

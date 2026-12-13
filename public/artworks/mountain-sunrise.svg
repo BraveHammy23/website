@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Minimal mountain sunrise ink and watercolor study">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8eff5"/>
+      <stop offset="100%" stop-color="#f7ece1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="565" cy="175" r="56" fill="#f3b67c" opacity="0.85"/>
+  <!-- Far mountains -->
+  <polygon points="0,420 185,235 370,380 545,255 800,410 800,600 0,600" fill="#9fb2c2"/>
+  <!-- Mid mountains -->
+  <polygon points="0,460 140,310 315,435 495,295 685,430 800,365 800,600 0,600" fill="#5e7386"/>
+  <!-- Foreground ridge -->
+  <polygon points="0,505 220,420 430,490 660,415 800,485 800,600 0,600" fill="#2c3844"/>
+  <!-- Ink outlines -->
+  <polyline points="0,460 140,310 315,435 495,295 685,430 800,365" fill="none" stroke="#1f2730" stroke-width="2.5"/>
+  <text x="400" y="562" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#d8dfe6" letter-spacing="2">SAMPLE LANDSCAPE STUDY</text>
+</svg>
