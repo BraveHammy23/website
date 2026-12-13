@@ -6,6 +6,10 @@ const artworks = (await getCollection('artworks')).sort(
 	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 
+const references = (await getCollection('references')).sort(
+	(a, b) => a.data.order - b.data.order,
+);
+
 const formatDate = (date: Date) =>
 	new Intl.DateTimeFormat('en-US', {
 		year: 'numeric',
@@ -17,17 +21,18 @@ const formatDate = (date: Date) =>
 
 <Layout
 	title="Hammy's Gallery"
-	description="A clean, minimal gallery of drawings, art, and comics by Hammy."
+	description="A clean, minimal gallery of drawings, comics, and curated modern urban design references."
 >
 	<div class="page">
 		<header class="site-header">
 			<div class="header-inner">
 				<div>
 					<h1 class="gallery-title">Hammy's Gallery</h1>
-					<p class="gallery-bio">Drawings, sketches, and original comics.</p>
+					<p class="gallery-bio">Drawings, comics, and curated urban design inspiration.</p>
 				</div>
 				<nav class="site-nav" aria-label="Primary">
 					<a href="#gallery">Gallery</a>
+					<a href="#urban-design">Urban Design</a>
 					<a href="#about">About</a>
 				</nav>
 			</div>
@@ -35,6 +40,10 @@ const formatDate = (date: Date) =>
 
 		<main>
 			<section id="gallery" class="gallery-section" aria-label="Artwork Gallery">
+				<div class="section-header">
+					<h2 class="section-heading">Original Art &amp; Comics</h2>
+					<p class="section-subtitle">Sketches, drawings, and comic strips.</p>
+				</div>
 				<div class="museum-grid">
 					{
 						artworks.map((piece) => (
@@ -50,7 +59,7 @@ const formatDate = (date: Date) =>
 									</div>
 									<figcaption class="artwork-plaque">
 										<div class="plaque-header">
-											<h2 class="artwork-title">{piece.data.title}</h2>
+											<h3 class="artwork-title">{piece.data.title}</h3>
 											<time
 												class="artwork-date"
 												datetime={piece.data.date.toISOString().slice(0, 10)}
@@ -59,8 +68,69 @@ const formatDate = (date: Date) =>
 											</time>
 										</div>
 										<p class="artwork-caption">{piece.data.caption}</p>
+										{piece.data.artist && (
+											<p class="artwork-credit">
+												Art by{' '}
+												{piece.data.artistUrl ? (
+													<a
+														href={piece.data.artistUrl}
+														target="_blank"
+														rel="noopener noreferrer"
+													>
+														{piece.data.artist}
+													</a>
+												) : (
+													<span>{piece.data.artist}</span>
+												)}
+											</p>
+										)}
 									</figcaption>
 								</figure>
+							</article>
+						))
+					}
+				</div>
+			</section>
+
+			<section id="urban-design" class="references-section" aria-labelledby="urban-design-heading">
+				<div class="section-header">
+					<h2 id="urban-design-heading" class="section-heading">Urban Design &amp; Architecture</h2>
+					<p class="section-subtitle">
+						Curated modern architecture references featured on Abduzeedo — credited to their
+						architects and studios.
+					</p>
+				</div>
+				<div class="reference-grid">
+					{
+						references.map((ref) => (
+							<article class="reference-card">
+								<div class="reference-diagram">
+									<img
+										src={ref.data.diagram}
+										alt={ref.data.alt}
+										loading="lazy"
+										decoding="async"
+									/>
+								</div>
+								<div class="reference-body">
+									<div class="reference-meta">
+										<span class="reference-badge">Curated Reference</span>
+										<span class="reference-location">
+											{ref.data.location} &middot; {ref.data.typology}
+										</span>
+									</div>
+									<h3 class="artwork-title">{ref.data.title}</h3>
+									<p class="reference-architect">Architect / Studio: {ref.data.architect}</p>
+									<p class="artwork-caption">{ref.data.caption}</p>
+									<a
+										class="reference-link"
+										href={ref.data.sourceUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										Read feature on {ref.data.sourceLabel} &rarr;
+									</a>
+								</div>
 							</article>
 						))
 					}
@@ -72,8 +142,8 @@ const formatDate = (date: Date) =>
 					<h2 id="about-heading" class="about-heading">About the Artist</h2>
 					<p class="about-text">
 						Welcome to Hammy's Gallery — a quiet little corner of the internet where I share
-						my drawings, character sketches, and comics as I make them. New pieces go up
-						whenever inspiration strikes!
+						my drawings, character sketches, and comics, alongside modern urban design and
+						architecture that inspires me.
 					</p>
 				</div>
 			</section>
@@ -142,6 +212,25 @@ const formatDate = (date: Date) =>
 		border-bottom-color: var(--text-ink);
 	}
 
+	/* Shared Section Headers */
+	.section-header {
+		margin-bottom: 2rem;
+	}
+
+	.section-heading {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: 1.45rem;
+		font-weight: 400;
+		color: var(--text-ink);
+	}
+
+	.section-subtitle {
+		margin: 0.35rem 0 0;
+		font-size: 0.95rem;
+		color: var(--text-muted);
+	}
+
 	/* Museum Grid */
 	.gallery-section {
 		padding: 3.25rem 0 4rem;
@@ -153,7 +242,8 @@ const formatDate = (date: Date) =>
 		gap: 2.5rem;
 	}
 
-	.artwork-card {
+	.artwork-card,
+	.reference-card {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-hairline);
 		border-radius: 6px;
@@ -161,7 +251,8 @@ const formatDate = (date: Date) =>
 		transition: transform 0.2s ease, box-shadow 0.2s ease;
 	}
 
-	.artwork-card:hover {
+	.artwork-card:hover,
+	.reference-card:hover {
 		transform: translateY(-2px);
 		box-shadow: 0 12px 28px -12px rgba(24, 24, 27, 0.12);
 	}
@@ -226,6 +317,102 @@ const formatDate = (date: Date) =>
 		line-height: 1.55;
 	}
 
+	.artwork-credit {
+		margin: 0.25rem 0 0;
+		font-size: 0.82rem;
+		color: var(--text-subtle);
+	}
+
+	.artwork-credit a {
+		color: var(--text-ink);
+		text-underline-offset: 2px;
+	}
+
+	/* Curated Urban Design References */
+	.references-section {
+		padding: 3.5rem 0 4rem;
+		border-top: 1px solid var(--border-hairline);
+	}
+
+	.reference-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.75rem;
+	}
+
+	.reference-card {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.reference-diagram {
+		background: var(--bg-mat);
+		aspect-ratio: 16 / 10;
+		border-bottom: 1px solid var(--border-hairline);
+		overflow: hidden;
+	}
+
+	.reference-diagram img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.reference-body {
+		padding: 1.2rem 1.3rem 1.35rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		flex: 1;
+	}
+
+	.reference-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+
+	.reference-badge {
+		font-size: 0.68rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		padding: 0.18rem 0.45rem;
+		border: 1px solid var(--border-hairline);
+		border-radius: 999px;
+		color: var(--text-muted);
+		background: var(--bg-wall);
+	}
+
+	.reference-location {
+		font-size: 0.78rem;
+		color: var(--text-subtle);
+	}
+
+	.reference-architect {
+		margin: 0;
+		font-size: 0.84rem;
+		font-weight: 500;
+		color: var(--text-ink);
+	}
+
+	.reference-link {
+		margin-top: auto;
+		padding-top: 0.5rem;
+		font-size: 0.85rem;
+		color: var(--text-ink);
+		text-decoration: none;
+		border-bottom: 1px solid var(--border-hairline);
+		align-self: flex-start;
+		transition: border-color 0.15s ease;
+	}
+
+	.reference-link:hover,
+	.reference-link:focus-visible {
+		border-bottom-color: var(--text-ink);
+	}
+
 	/* About Section */
 	.about-section {
 		padding: 3rem 0;
@@ -263,16 +450,24 @@ const formatDate = (date: Date) =>
 		margin: 0;
 	}
 
+	@media (max-width: 980px) {
+		.reference-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
 	@media (max-width: 760px) {
 		.site-header {
 			padding: 2.25rem 0 1.5rem;
 		}
 
-		.gallery-section {
+		.gallery-section,
+		.references-section {
 			padding: 2rem 0 2.75rem;
 		}
 
-		.museum-grid {
+		.museum-grid,
+		.reference-grid {
 			grid-template-columns: 1fr;
 			gap: 1.75rem;
 		}

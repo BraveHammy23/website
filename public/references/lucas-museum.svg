@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Minimalist architectural elevation diagram of an aerodynamic cantilevered museum above parkland">
+  <rect width="800" height="500" fill="#f5f5f4"/>
+  <g stroke="#e7e5e4" stroke-width="1">
+    <line x1="0" y1="380" x2="800" y2="380"/>
+    <line x1="160" y1="0" x2="160" y2="500"/>
+    <line x1="400" y1="0" x2="400" y2="500"/>
+    <line x1="640" y1="0" x2="640" y2="500"/>
+  </g>
+  <!-- Parkland trees -->
+  <circle cx="120" cy="348" r="24" fill="#d6d3d1"/>
+  <line x1="120" y1="348" x2="120" y2="380" stroke="#78716c" stroke-width="2"/>
+  <circle cx="685" cy="352" r="20" fill="#d6d3d1"/>
+  <line x1="685" y1="352" x2="685" y2="380" stroke="#78716c" stroke-width="2"/>
+  <!-- Aerodynamic floating museum silhouette -->
+  <path d="M120 265 C180 180, 620 180, 680 265 C610 295, 520 315, 485 380 L435 380 C430 330, 370 330, 365 380 L315 380 C280 315, 190 295, 120 265 Z" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+  <!-- Horizon ribbon window -->
+  <path d="M195 245 Q400 218 605 245" fill="none" stroke="#57534e" stroke-width="3"/>
+  <text x="40" y="455" font-family="system-ui, sans-serif" font-size="13" fill="#78716c" letter-spacing="2">ELEVATION STUDY · CIVIC MUSEUM</text>
+</svg>
