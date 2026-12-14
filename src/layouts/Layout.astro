@@ -5,8 +5,8 @@ interface Props {
 }
 
 const {
-	title = "Hammy's Gallery",
-	description = "Drawings, art, and comics by Hammy.",
+	title = "Michael Kok — Developer & Creative · Hammy's Gallery",
+	description = "Personal developer & creative showcase by Michael Kok featuring Hammy's Gallery of modern architecture and urban design.",
 } = Astro.props;
 ---
 
@@ -16,8 +16,15 @@ const {
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
+		<meta name="theme-color" content="#0B0F19" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+			rel="stylesheet"
+		/>
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 	</head>
@@ -28,15 +35,20 @@ const {
 
 <style is:global>
 	:root {
-		--bg-wall: #fafaf9;
-		--bg-surface: #ffffff;
-		--bg-mat: #f5f5f4;
-		--text-ink: #18181b;
-		--text-muted: #57534e;
-		--text-subtle: #78716c;
-		--border-hairline: #e7e5e4;
-		--font-serif: Georgia, 'Times New Roman', Times, serif;
-		--font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		--bg-deep: #0b0f19;
+		--bg-surface: #111827;
+		--bg-card: rgba(17, 24, 39, 0.78);
+		--bg-elevated: rgba(30, 41, 59, 0.65);
+		--accent-cyan: #06b6d4;
+		--accent-indigo: #818cf8;
+		--text-primary: #f8fafc;
+		--text-secondary: #cbd5e1;
+		--text-muted: #94a3b8;
+		--border-subtle: rgba(148, 163, 184, 0.16);
+		--border-glow: rgba(6, 182, 212, 0.45);
+		--font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+		--font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 	}
 
 	*,
@@ -47,8 +59,8 @@ const {
 
 	html {
 		scroll-behavior: smooth;
-		background-color: var(--bg-wall);
-		color: var(--text-ink);
+		background-color: var(--bg-deep);
+		color: var(--text-primary);
 		font-family: var(--font-sans);
 		-webkit-font-smoothing: antialiased;
 	}
@@ -57,6 +69,10 @@ const {
 		margin: 0;
 		min-height: 100vh;
 		line-height: 1.6;
+		background:
+			radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.14), transparent 36%),
+			radial-gradient(circle at 86% 18%, rgba(129, 140, 248, 0.14), transparent 38%),
+			var(--bg-deep);
 	}
 
 	img {
