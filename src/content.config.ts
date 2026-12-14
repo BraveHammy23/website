@@ -19,20 +19,4 @@ const artworks = defineCollection({
 	}),
 });
 
-const references = defineCollection({
-	loader: glob({ pattern: '**/*.md', base: './src/content/references' }),
-	schema: z.object({
-		title: z.string(),
-		architect: z.string(),
-		location: z.string(),
-		typology: z.string(),
-		caption: z.string(),
-		sourceLabel: z.string().default('Abduzeedo'),
-		sourceUrl: z.string().url(),
-		diagram: z.string(),
-		alt: z.string(),
-		order: z.number().default(99),
-	}),
-});
-
-export const collections = { artworks, references };
+export const collections = { artworks };

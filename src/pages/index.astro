@@ -6,10 +6,6 @@ const artworks = (await getCollection('artworks')).sort(
 	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 
-const references = (await getCollection('references')).sort(
-	(a, b) => a.data.order - b.data.order,
-);
-
 const formatDate = (date: Date) =>
 	new Intl.DateTimeFormat('en-US', {
 		year: 'numeric',
@@ -17,55 +13,6 @@ const formatDate = (date: Date) =>
 		day: 'numeric',
 		timeZone: 'UTC',
 	}).format(date);
-
-interface ExhibitionItem {
-	title: string;
-	dateLabel?: string;
-	dateIso?: string;
-	caption: string;
-	image: string;
-	alt: string;
-	creditLabel: string;
-	creditName: string;
-	creditUrl?: string;
-	location?: string;
-	typology?: string;
-	sourceLabel?: string;
-	sourceUrl?: string;
-	isDiagram?: boolean;
-}
-
-const exhibitionItems: ExhibitionItem[] = [
-	...artworks.map((piece) => ({
-		title: piece.data.title,
-		dateLabel: formatDate(piece.data.date),
-		dateIso: piece.data.date.toISOString().slice(0, 10),
-		caption: piece.data.caption,
-		image: piece.data.image,
-		alt: piece.data.alt,
-		creditLabel: 'Artist',
-		creditName: piece.data.artist ?? 'Hammy',
-		creditUrl: piece.data.artistUrl,
-		location: piece.data.location,
-		typology: piece.data.typology,
-		sourceLabel: piece.data.sourceLabel,
-		sourceUrl: piece.data.sourceUrl,
-		isDiagram: false,
-	})),
-	...references.map((ref) => ({
-		title: ref.data.title,
-		caption: ref.data.caption,
-		image: ref.data.diagram,
-		alt: ref.data.alt,
-		creditLabel: 'Architect / Studio',
-		creditName: ref.data.architect,
-		location: ref.data.location,
-		typology: ref.data.typology,
-		sourceLabel: ref.data.sourceLabel,
-		sourceUrl: ref.data.sourceUrl,
-		isDiagram: true,
-	})),
-];
 ---
 
 <Layout
@@ -98,31 +45,30 @@ const exhibitionItems: ExhibitionItem[] = [
 
 				<div class="museum-grid">
 					{
-						exhibitionItems.map((item) => (
+						artworks.map((piece) => (
 							<article class="artwork-card">
 								<figure class="artwork-figure">
 									<button
 										type="button"
 										class="artwork-trigger"
 										data-preview-trigger
-										data-image={item.image}
-										data-alt={item.alt}
-										data-title={item.title}
-										data-caption={item.caption}
-										data-credit-label={item.creditLabel}
-										data-credit-name={item.creditName}
-										data-credit-url={item.creditUrl ?? ''}
-										data-date={item.dateLabel ?? ''}
-										data-location={item.location ?? ''}
-										data-typology={item.typology ?? ''}
-										data-source-label={item.sourceLabel ?? ''}
-										data-source-url={item.sourceUrl ?? ''}
-										aria-label={`Preview ${item.title}`}
+										data-image={piece.data.image}
+										data-alt={piece.data.alt}
+										data-title={piece.data.title}
+										data-caption={piece.data.caption}
+										data-artist={piece.data.artist ?? ''}
+										data-artist-url={piece.data.artistUrl ?? ''}
+										data-date={formatDate(piece.data.date)}
+										data-location={piece.data.location ?? ''}
+										data-typology={piece.data.typology ?? ''}
+										data-source-label={piece.data.sourceLabel ?? ''}
+										data-source-url={piece.data.sourceUrl ?? ''}
+										aria-label={`Preview ${piece.data.title}`}
 									>
-										<div class:list={['artwork-frame', { 'is-diagram': item.isDiagram }]}>
+										<div class="artwork-frame">
 											<img
-												src={item.image}
-												alt={item.alt}
+												src={piece.data.image}
+												alt={piece.data.alt}
 												loading="lazy"
 												decoding="async"
 											/>
@@ -134,46 +80,51 @@ const exhibitionItems: ExhibitionItem[] = [
 
 									<figcaption class="artwork-plaque">
 										<div class="plaque-header">
-											<h3 class="artwork-title">{item.title}</h3>
-											{item.dateLabel && item.dateIso && (
-												<time class="artwork-date" datetime={item.dateIso}>
-													{item.dateLabel}
-												</time>
-											)}
+											<h3 class="artwork-title">{piece.data.title}</h3>
+											<time
+												class="artwork-date"
+												datetime={piece.data.date.toISOString().slice(0, 10)}
+											>
+												{formatDate(piece.data.date)}
+											</time>
 										</div>
-										<p class="artwork-credit">
-											{item.creditLabel}:{' '}
-											{item.creditUrl ? (
-												<a
-													href={item.creditUrl}
-													target="_blank"
-													rel="noopener noreferrer"
-												>
-													{item.creditName}
-												</a>
-											) : (
-												<span>{item.creditName}</span>
-											)}
-										</p>
-										<p class="artwork-caption">{item.caption}</p>
+										{piece.data.artist && (
+											<p class="artwork-credit">
+												Artist:{' '}
+												{piece.data.artistUrl ? (
+													<a
+														href={piece.data.artistUrl}
+														target="_blank"
+														rel="noopener noreferrer"
+													>
+														{piece.data.artist}
+													</a>
+												) : (
+													<span>{piece.data.artist}</span>
+												)}
+											</p>
+										)}
+										<p class="artwork-caption">{piece.data.caption}</p>
 
 										<div class="curated-reference">
 											<div class="reference-meta">
 												<span class="reference-badge">Curated Reference</span>
-												{(item.location || item.typology) && (
+												{(piece.data.location || piece.data.typology) && (
 													<span class="reference-location">
-														{[item.location, item.typology].filter(Boolean).join(' · ')}
+														{[piece.data.location, piece.data.typology]
+															.filter(Boolean)
+															.join(' · ')}
 													</span>
 												)}
 											</div>
-											{item.sourceUrl && (
+											{piece.data.sourceUrl && (
 												<a
 													class="reference-link"
-													href={item.sourceUrl}
+													href={piece.data.sourceUrl}
 													target="_blank"
 													rel="noopener noreferrer"
 												>
-													Read feature on {item.sourceLabel ?? 'Source'} &rarr;
+													Read feature on {piece.data.sourceLabel ?? 'Source'} &rarr;
 												</a>
 											)}
 										</div>
@@ -220,9 +171,9 @@ const exhibitionItems: ExhibitionItem[] = [
 					<h2 id="lightbox-title" class="lightbox-title"></h2>
 					<span id="lightbox-date" class="artwork-date"></span>
 				</div>
-				<p id="lightbox-credit" class="artwork-credit"></p>
+				<p id="lightbox-artist" class="artwork-credit"></p>
 				<p id="lightbox-caption" class="artwork-caption"></p>
-				<div id="lightbox-reference" class="curated-reference lightbox-reference">
+				<div class="curated-reference lightbox-reference">
 					<div class="reference-meta">
 						<span class="reference-badge">Curated Reference</span>
 						<span id="lightbox-meta" class="reference-location"></span>
@@ -247,7 +198,7 @@ const exhibitionItems: ExhibitionItem[] = [
 	const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
 	const titleEl = document.getElementById('lightbox-title');
 	const dateEl = document.getElementById('lightbox-date');
-	const creditEl = document.getElementById('lightbox-credit');
+	const artistEl = document.getElementById('lightbox-artist');
 	const captionEl = document.getElementById('lightbox-caption');
 	const metaEl = document.getElementById('lightbox-meta');
 	const sourceLinkEl = document.getElementById('lightbox-source-link') as HTMLAnchorElement | null;
@@ -259,7 +210,7 @@ const exhibitionItems: ExhibitionItem[] = [
 				!imgEl ||
 				!titleEl ||
 				!dateEl ||
-				!creditEl ||
+				!artistEl ||
 				!captionEl ||
 				!metaEl ||
 				!sourceLinkEl
@@ -271,30 +222,28 @@ const exhibitionItems: ExhibitionItem[] = [
 			imgEl.alt = btn.dataset.alt ?? '';
 			titleEl.textContent = btn.dataset.title ?? '';
 			dateEl.textContent = btn.dataset.date ?? '';
-			dateEl.hidden = !btn.dataset.date;
 			captionEl.textContent = btn.dataset.caption ?? '';
 
-			const creditLabel = btn.dataset.creditLabel ?? 'Artist';
-			const creditName = btn.dataset.creditName ?? '';
-			const creditUrl = btn.dataset.creditUrl ?? '';
-			creditEl.replaceChildren();
-			if (creditName) {
-				creditEl.append(`${creditLabel}: `);
-				if (creditUrl) {
+			const artist = btn.dataset.artist ?? '';
+			const artistUrl = btn.dataset.artistUrl ?? '';
+			artistEl.replaceChildren();
+			if (artist) {
+				artistEl.append('Artist: ');
+				if (artistUrl) {
 					const link = document.createElement('a');
-					link.href = creditUrl;
+					link.href = artistUrl;
 					link.target = '_blank';
 					link.rel = 'noopener noreferrer';
-					link.textContent = creditName;
-					creditEl.append(link);
+					link.textContent = artist;
+					artistEl.append(link);
 				} else {
 					const span = document.createElement('span');
-					span.textContent = creditName;
-					creditEl.append(span);
+					span.textContent = artist;
+					artistEl.append(span);
 				}
-				creditEl.hidden = false;
+				artistEl.hidden = false;
 			} else {
-				creditEl.hidden = true;
+				artistEl.hidden = true;
 			}
 
 			const metaParts = [btn.dataset.location, btn.dataset.typology].filter(Boolean);
