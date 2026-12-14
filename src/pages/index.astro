@@ -17,11 +17,60 @@ const formatDate = (date: Date) =>
 		day: 'numeric',
 		timeZone: 'UTC',
 	}).format(date);
+
+interface ExhibitionItem {
+	title: string;
+	dateLabel?: string;
+	dateIso?: string;
+	caption: string;
+	image: string;
+	alt: string;
+	creditLabel: string;
+	creditName: string;
+	creditUrl?: string;
+	location?: string;
+	typology?: string;
+	sourceLabel?: string;
+	sourceUrl?: string;
+	isDiagram?: boolean;
+}
+
+const exhibitionItems: ExhibitionItem[] = [
+	...artworks.map((piece) => ({
+		title: piece.data.title,
+		dateLabel: formatDate(piece.data.date),
+		dateIso: piece.data.date.toISOString().slice(0, 10),
+		caption: piece.data.caption,
+		image: piece.data.image,
+		alt: piece.data.alt,
+		creditLabel: 'Artist',
+		creditName: piece.data.artist ?? 'Hammy',
+		creditUrl: piece.data.artistUrl,
+		location: piece.data.location,
+		typology: piece.data.typology,
+		sourceLabel: piece.data.sourceLabel,
+		sourceUrl: piece.data.sourceUrl,
+		isDiagram: false,
+	})),
+	...references.map((ref) => ({
+		title: ref.data.title,
+		caption: ref.data.caption,
+		image: ref.data.diagram,
+		alt: ref.data.alt,
+		creditLabel: 'Architect / Studio',
+		creditName: ref.data.architect,
+		location: ref.data.location,
+		typology: ref.data.typology,
+		sourceLabel: ref.data.sourceLabel,
+		sourceUrl: ref.data.sourceUrl,
+		isDiagram: true,
+	})),
+];
 ---
 
 <Layout
 	title="Hammy's Gallery — Urban Design & Architecture"
-	description="A clean, minimal gallery showcasing modern architecture and urban design photography."
+	description="A clean, minimal gallery showcasing modern architecture and urban design."
 >
 	<div class="page">
 		<header class="site-header">
@@ -31,41 +80,49 @@ const formatDate = (date: Date) =>
 					<p class="gallery-bio">Modern architecture and urban design gallery.</p>
 				</div>
 				<nav class="site-nav" aria-label="Primary">
-					<a href="#gallery">Gallery</a>
-					<a href="#urban-design">References</a>
+					<a href="#gallery">Exhibition</a>
 					<a href="#about">About</a>
 				</nav>
 			</div>
 		</header>
 
 		<main>
-			<section id="gallery" class="gallery-section" aria-label="Architecture Gallery">
+			<section id="gallery" class="gallery-section" aria-label="Featured Exhibition">
 				<div class="section-header">
 					<h2 class="section-heading">Featured Exhibition</h2>
-					<p class="section-subtitle">Click any piece to open a full-size artwork preview.</p>
+					<p class="section-subtitle">
+						Click any design artwork to open a full-size preview, with its curated reference
+						credited directly below.
+					</p>
 				</div>
+
 				<div class="museum-grid">
 					{
-						artworks.map((piece) => (
+						exhibitionItems.map((item) => (
 							<article class="artwork-card">
 								<figure class="artwork-figure">
 									<button
 										type="button"
 										class="artwork-trigger"
 										data-preview-trigger
-										data-image={piece.data.image}
-										data-alt={piece.data.alt}
-										data-title={piece.data.title}
-										data-caption={piece.data.caption}
-										data-artist={piece.data.artist ?? ''}
-										data-artist-url={piece.data.artistUrl ?? ''}
-										data-date={formatDate(piece.data.date)}
-										aria-label={`Preview ${piece.data.title}`}
+										data-image={item.image}
+										data-alt={item.alt}
+										data-title={item.title}
+										data-caption={item.caption}
+										data-credit-label={item.creditLabel}
+										data-credit-name={item.creditName}
+										data-credit-url={item.creditUrl ?? ''}
+										data-date={item.dateLabel ?? ''}
+										data-location={item.location ?? ''}
+										data-typology={item.typology ?? ''}
+										data-source-label={item.sourceLabel ?? ''}
+										data-source-url={item.sourceUrl ?? ''}
+										aria-label={`Preview ${item.title}`}
 									>
-										<div class="artwork-frame">
+										<div class:list={['artwork-frame', { 'is-diagram': item.isDiagram }]}>
 											<img
-												src={piece.data.image}
-												alt={piece.data.alt}
+												src={item.image}
+												alt={item.alt}
 												loading="lazy"
 												decoding="async"
 											/>
@@ -74,80 +131,54 @@ const formatDate = (date: Date) =>
 											</span>
 										</div>
 									</button>
+
 									<figcaption class="artwork-plaque">
 										<div class="plaque-header">
-											<h3 class="artwork-title">{piece.data.title}</h3>
-											<time
-												class="artwork-date"
-												datetime={piece.data.date.toISOString().slice(0, 10)}
-											>
-												{formatDate(piece.data.date)}
-											</time>
+											<h3 class="artwork-title">{item.title}</h3>
+											{item.dateLabel && item.dateIso && (
+												<time class="artwork-date" datetime={item.dateIso}>
+													{item.dateLabel}
+												</time>
+											)}
 										</div>
-										{piece.data.artist && (
-											<p class="artwork-credit">
-												Artist:{' '}
-												{piece.data.artistUrl ? (
-													<a
-														href={piece.data.artistUrl}
-														target="_blank"
-														rel="noopener noreferrer"
-													>
-														{piece.data.artist}
-													</a>
-												) : (
-													<span>{piece.data.artist}</span>
+										<p class="artwork-credit">
+											{item.creditLabel}:{' '}
+											{item.creditUrl ? (
+												<a
+													href={item.creditUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													{item.creditName}
+												</a>
+											) : (
+												<span>{item.creditName}</span>
+											)}
+										</p>
+										<p class="artwork-caption">{item.caption}</p>
+
+										<div class="curated-reference">
+											<div class="reference-meta">
+												<span class="reference-badge">Curated Reference</span>
+												{(item.location || item.typology) && (
+													<span class="reference-location">
+														{[item.location, item.typology].filter(Boolean).join(' · ')}
+													</span>
 												)}
-											</p>
-										)}
-										<p class="artwork-caption">{piece.data.caption}</p>
+											</div>
+											{item.sourceUrl && (
+												<a
+													class="reference-link"
+													href={item.sourceUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													Read feature on {item.sourceLabel ?? 'Source'} &rarr;
+												</a>
+											)}
+										</div>
 									</figcaption>
 								</figure>
-							</article>
-						))
-					}
-				</div>
-			</section>
-
-			<section id="urban-design" class="references-section" aria-labelledby="urban-design-heading">
-				<div class="section-header">
-					<h2 id="urban-design-heading" class="section-heading">Urban Design References</h2>
-					<p class="section-subtitle">
-						Curated modern architecture studies featured on Abduzeedo — credited to their
-						architects and studios.
-					</p>
-				</div>
-				<div class="reference-grid">
-					{
-						references.map((ref) => (
-							<article class="reference-card">
-								<div class="reference-diagram">
-									<img
-										src={ref.data.diagram}
-										alt={ref.data.alt}
-										loading="lazy"
-										decoding="async"
-									/>
-								</div>
-								<div class="reference-body">
-									<div class="reference-meta">
-										<span class="reference-badge">Curated Reference</span>
-										<span class="reference-location">
-											{ref.data.location} &middot; {ref.data.typology}
-										</span>
-									</div>
-									<h3 class="artwork-title">{ref.data.title}</h3>
-									<p class="reference-architect">Architect / Studio: {ref.data.architect}</p>
-									<p class="artwork-caption">{ref.data.caption}</p>
-									<a
-										class="reference-link"
-										href={ref.data.sourceUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										Read feature on {ref.data.sourceLabel} &rarr;
-									</a>
-								</div>
 							</article>
 						))
 					}
@@ -189,8 +220,22 @@ const formatDate = (date: Date) =>
 					<h2 id="lightbox-title" class="lightbox-title"></h2>
 					<span id="lightbox-date" class="artwork-date"></span>
 				</div>
-				<p id="lightbox-artist" class="artwork-credit"></p>
+				<p id="lightbox-credit" class="artwork-credit"></p>
 				<p id="lightbox-caption" class="artwork-caption"></p>
+				<div id="lightbox-reference" class="curated-reference lightbox-reference">
+					<div class="reference-meta">
+						<span class="reference-badge">Curated Reference</span>
+						<span id="lightbox-meta" class="reference-location"></span>
+					</div>
+					<a
+						id="lightbox-source-link"
+						class="reference-link"
+						href="#"
+						target="_blank"
+						rel="noopener noreferrer"
+						hidden
+					></a>
+				</div>
 			</div>
 		</div>
 	</dialog>
@@ -202,39 +247,67 @@ const formatDate = (date: Date) =>
 	const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
 	const titleEl = document.getElementById('lightbox-title');
 	const dateEl = document.getElementById('lightbox-date');
-	const artistEl = document.getElementById('lightbox-artist');
+	const creditEl = document.getElementById('lightbox-credit');
 	const captionEl = document.getElementById('lightbox-caption');
+	const metaEl = document.getElementById('lightbox-meta');
+	const sourceLinkEl = document.getElementById('lightbox-source-link') as HTMLAnchorElement | null;
 
 	document.querySelectorAll<HTMLButtonElement>('[data-preview-trigger]').forEach((btn) => {
 		btn.addEventListener('click', () => {
-			if (!dialog || !imgEl || !titleEl || !dateEl || !artistEl || !captionEl) return;
+			if (
+				!dialog ||
+				!imgEl ||
+				!titleEl ||
+				!dateEl ||
+				!creditEl ||
+				!captionEl ||
+				!metaEl ||
+				!sourceLinkEl
+			) {
+				return;
+			}
 
 			imgEl.src = btn.dataset.image ?? '';
 			imgEl.alt = btn.dataset.alt ?? '';
 			titleEl.textContent = btn.dataset.title ?? '';
 			dateEl.textContent = btn.dataset.date ?? '';
+			dateEl.hidden = !btn.dataset.date;
 			captionEl.textContent = btn.dataset.caption ?? '';
 
-			const artist = btn.dataset.artist ?? '';
-			const artistUrl = btn.dataset.artistUrl ?? '';
-			artistEl.replaceChildren();
-			if (artist) {
-				artistEl.append('Artist: ');
-				if (artistUrl) {
+			const creditLabel = btn.dataset.creditLabel ?? 'Artist';
+			const creditName = btn.dataset.creditName ?? '';
+			const creditUrl = btn.dataset.creditUrl ?? '';
+			creditEl.replaceChildren();
+			if (creditName) {
+				creditEl.append(`${creditLabel}: `);
+				if (creditUrl) {
 					const link = document.createElement('a');
-					link.href = artistUrl;
+					link.href = creditUrl;
 					link.target = '_blank';
 					link.rel = 'noopener noreferrer';
-					link.textContent = artist;
-					artistEl.append(link);
+					link.textContent = creditName;
+					creditEl.append(link);
 				} else {
 					const span = document.createElement('span');
-					span.textContent = artist;
-					artistEl.append(span);
+					span.textContent = creditName;
+					creditEl.append(span);
 				}
-				artistEl.hidden = false;
+				creditEl.hidden = false;
 			} else {
-				artistEl.hidden = true;
+				creditEl.hidden = true;
+			}
+
+			const metaParts = [btn.dataset.location, btn.dataset.typology].filter(Boolean);
+			metaEl.textContent = metaParts.join(' · ');
+
+			const sourceUrl = btn.dataset.sourceUrl ?? '';
+			const sourceLabel = btn.dataset.sourceLabel || 'Source';
+			if (sourceUrl) {
+				sourceLinkEl.href = sourceUrl;
+				sourceLinkEl.textContent = `Read feature on ${sourceLabel} →`;
+				sourceLinkEl.hidden = false;
+			} else {
+				sourceLinkEl.hidden = true;
 			}
 
 			dialog.showModal();
@@ -307,7 +380,7 @@ const formatDate = (date: Date) =>
 		border-bottom-color: var(--text-ink);
 	}
 
-	/* Shared Section Headers */
+	/* Section Header */
 	.section-header {
 		margin-bottom: 2rem;
 	}
@@ -337,8 +410,7 @@ const formatDate = (date: Date) =>
 		gap: 2rem;
 	}
 
-	.artwork-card,
-	.reference-card {
+	.artwork-card {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-hairline);
 		border-radius: 6px;
@@ -346,8 +418,7 @@ const formatDate = (date: Date) =>
 		transition: transform 0.2s ease, box-shadow 0.2s ease;
 	}
 
-	.artwork-card:hover,
-	.reference-card:hover {
+	.artwork-card:hover {
 		transform: translateY(-2px);
 		box-shadow: 0 12px 28px -12px rgba(24, 24, 27, 0.12);
 	}
@@ -409,10 +480,11 @@ const formatDate = (date: Date) =>
 	}
 
 	.artwork-plaque {
-		padding: 1.25rem 1.35rem 1.4rem;
+		padding: 1.25rem 1.35rem 1.35rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.4rem;
+		gap: 0.45rem;
+		flex: 1;
 	}
 
 	.plaque-header {
@@ -456,42 +528,14 @@ const formatDate = (date: Date) =>
 		text-underline-offset: 2px;
 	}
 
-	/* Curated Urban Design References */
-	.references-section {
-		padding: 3.5rem 0 4rem;
+	/* Curated Reference Footer Placed Under Each Artwork */
+	.curated-reference {
+		margin-top: auto;
+		padding-top: 0.85rem;
 		border-top: 1px solid var(--border-hairline);
-	}
-
-	.reference-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.75rem;
-	}
-
-	.reference-card {
 		display: flex;
 		flex-direction: column;
-	}
-
-	.reference-diagram {
-		background: var(--bg-mat);
-		aspect-ratio: 16 / 10;
-		border-bottom: 1px solid var(--border-hairline);
-		overflow: hidden;
-	}
-
-	.reference-diagram img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.reference-body {
-		padding: 1.2rem 1.3rem 1.35rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		flex: 1;
+		gap: 0.45rem;
 	}
 
 	.reference-meta {
@@ -506,7 +550,7 @@ const formatDate = (date: Date) =>
 		font-size: 0.68rem;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
-		padding: 0.18rem 0.45rem;
+		padding: 0.18rem 0.5rem;
 		border: 1px solid var(--border-hairline);
 		border-radius: 999px;
 		color: var(--text-muted);
@@ -518,17 +562,8 @@ const formatDate = (date: Date) =>
 		color: var(--text-subtle);
 	}
 
-	.reference-architect {
-		margin: 0;
-		font-size: 0.84rem;
-		font-weight: 500;
-		color: var(--text-ink);
-	}
-
 	.reference-link {
-		margin-top: auto;
-		padding-top: 0.5rem;
-		font-size: 0.85rem;
+		font-size: 0.84rem;
 		color: var(--text-ink);
 		text-decoration: none;
 		border-bottom: 1px solid var(--border-hairline);
@@ -632,24 +667,24 @@ const formatDate = (date: Date) =>
 		align-items: center;
 		justify-content: center;
 		padding: 1.25rem;
-		max-height: 68vh;
+		max-height: 62vh;
 		overflow: hidden;
 		border-bottom: 1px solid var(--border-hairline);
 	}
 
 	.lightbox-media img {
 		max-width: 100%;
-		max-height: 63vh;
+		max-height: 58vh;
 		width: auto;
 		height: auto;
 		object-fit: contain;
 	}
 
 	.lightbox-info {
-		padding: 1.25rem 1.5rem 1.5rem;
+		padding: 1.25rem 1.5rem 1.4rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: 0.4rem;
 	}
 
 	.lightbox-header {
@@ -667,9 +702,12 @@ const formatDate = (date: Date) =>
 		font-weight: 400;
 	}
 
+	.lightbox-reference {
+		margin-top: 0.5rem;
+	}
+
 	@media (max-width: 980px) {
-		.museum-grid,
-		.reference-grid {
+		.museum-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
@@ -679,13 +717,11 @@ const formatDate = (date: Date) =>
 			padding: 2.25rem 0 1.5rem;
 		}
 
-		.gallery-section,
-		.references-section {
+		.gallery-section {
 			padding: 2rem 0 2.75rem;
 		}
 
-		.museum-grid,
-		.reference-grid {
+		.museum-grid {
 			grid-template-columns: 1fr;
 			gap: 1.75rem;
 		}

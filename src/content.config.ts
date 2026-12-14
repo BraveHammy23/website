@@ -12,6 +12,10 @@ const artworks = defineCollection({
 		alt: z.string(),
 		artist: z.string().optional(),
 		artistUrl: z.string().url().optional(),
+		location: z.string().optional(),
+		typology: z.string().optional(),
+		sourceLabel: z.string().optional(),
+		sourceUrl: z.string().url().optional(),
 	}),
 });
 

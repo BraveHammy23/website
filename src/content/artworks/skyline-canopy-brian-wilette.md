@@ -5,4 +5,6 @@ caption: "A dramatic monochrome upward perspective where towering city facades c
 image: "/artworks/skyline-canopy-brian-wilette.jpg"
 alt: "Black-and-white worm's-eye photograph looking straight up between five towering city skyscrapers"
 artist: "Brian Wilette"
+location: "Urban Skyline"
+typology: "Architectural Photography"
 ---
