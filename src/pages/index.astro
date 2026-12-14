@@ -20,43 +20,60 @@ const formatDate = (date: Date) =>
 ---
 
 <Layout
-	title="Hammy's Gallery"
-	description="A clean, minimal gallery of drawings, comics, and curated modern urban design references."
+	title="Hammy's Gallery — Urban Design & Architecture"
+	description="A clean, minimal gallery showcasing modern architecture and urban design photography."
 >
 	<div class="page">
 		<header class="site-header">
 			<div class="header-inner">
 				<div>
 					<h1 class="gallery-title">Hammy's Gallery</h1>
-					<p class="gallery-bio">Drawings, comics, and curated urban design inspiration.</p>
+					<p class="gallery-bio">Modern architecture and urban design gallery.</p>
 				</div>
 				<nav class="site-nav" aria-label="Primary">
 					<a href="#gallery">Gallery</a>
-					<a href="#urban-design">Urban Design</a>
+					<a href="#urban-design">References</a>
 					<a href="#about">About</a>
 				</nav>
 			</div>
 		</header>
 
 		<main>
-			<section id="gallery" class="gallery-section" aria-label="Artwork Gallery">
+			<section id="gallery" class="gallery-section" aria-label="Architecture Gallery">
 				<div class="section-header">
-					<h2 class="section-heading">Original Art &amp; Comics</h2>
-					<p class="section-subtitle">Sketches, drawings, and comic strips.</p>
+					<h2 class="section-heading">Featured Exhibition</h2>
+					<p class="section-subtitle">Click any piece to open a full-size artwork preview.</p>
 				</div>
 				<div class="museum-grid">
 					{
 						artworks.map((piece) => (
 							<article class="artwork-card">
 								<figure class="artwork-figure">
-									<div class="artwork-frame">
-										<img
-											src={piece.data.image}
-											alt={piece.data.alt}
-											loading="lazy"
-											decoding="async"
-										/>
-									</div>
+									<button
+										type="button"
+										class="artwork-trigger"
+										data-preview-trigger
+										data-image={piece.data.image}
+										data-alt={piece.data.alt}
+										data-title={piece.data.title}
+										data-caption={piece.data.caption}
+										data-artist={piece.data.artist ?? ''}
+										data-artist-url={piece.data.artistUrl ?? ''}
+										data-date={formatDate(piece.data.date)}
+										aria-label={`Preview ${piece.data.title}`}
+									>
+										<div class="artwork-frame">
+											<img
+												src={piece.data.image}
+												alt={piece.data.alt}
+												loading="lazy"
+												decoding="async"
+											/>
+											<span class="preview-pill" aria-hidden="true">
+												Preview
+											</span>
+										</div>
+									</button>
 									<figcaption class="artwork-plaque">
 										<div class="plaque-header">
 											<h3 class="artwork-title">{piece.data.title}</h3>
@@ -67,10 +84,9 @@ const formatDate = (date: Date) =>
 												{formatDate(piece.data.date)}
 											</time>
 										</div>
-										<p class="artwork-caption">{piece.data.caption}</p>
 										{piece.data.artist && (
 											<p class="artwork-credit">
-												Art by{' '}
+												Artist:{' '}
 												{piece.data.artistUrl ? (
 													<a
 														href={piece.data.artistUrl}
@@ -84,6 +100,7 @@ const formatDate = (date: Date) =>
 												)}
 											</p>
 										)}
+										<p class="artwork-caption">{piece.data.caption}</p>
 									</figcaption>
 								</figure>
 							</article>
@@ -94,9 +111,9 @@ const formatDate = (date: Date) =>
 
 			<section id="urban-design" class="references-section" aria-labelledby="urban-design-heading">
 				<div class="section-header">
-					<h2 id="urban-design-heading" class="section-heading">Urban Design &amp; Architecture</h2>
+					<h2 id="urban-design-heading" class="section-heading">Urban Design References</h2>
 					<p class="section-subtitle">
-						Curated modern architecture references featured on Abduzeedo — credited to their
+						Curated modern architecture studies featured on Abduzeedo — credited to their
 						architects and studios.
 					</p>
 				</div>
@@ -139,11 +156,11 @@ const formatDate = (date: Date) =>
 
 			<section id="about" class="about-section" aria-labelledby="about-heading">
 				<div class="about-inner">
-					<h2 id="about-heading" class="about-heading">About the Artist</h2>
+					<h2 id="about-heading" class="about-heading">About This Gallery</h2>
 					<p class="about-text">
-						Welcome to Hammy's Gallery — a quiet little corner of the internet where I share
-						my drawings, character sketches, and comics, alongside modern urban design and
-						architecture that inspires me.
+						Hammy's Gallery is a minimalist digital museum dedicated to modern architecture,
+						spatial geometry, and urban design — celebrating the photographers, architects,
+						and studios who shape the cities around us.
 					</p>
 				</div>
 			</section>
@@ -153,7 +170,85 @@ const formatDate = (date: Date) =>
 			<p>&copy; {new Date().getFullYear()} Hammy's Gallery</p>
 		</footer>
 	</div>
+
+	<dialog id="artwork-lightbox" class="lightbox" aria-labelledby="lightbox-title">
+		<div class="lightbox-inner">
+			<button
+				type="button"
+				class="lightbox-close"
+				id="lightbox-close"
+				aria-label="Close artwork preview"
+			>
+				&times;
+			</button>
+			<div class="lightbox-media">
+				<img id="lightbox-img" src="" alt="" />
+			</div>
+			<div class="lightbox-info">
+				<div class="lightbox-header">
+					<h2 id="lightbox-title" class="lightbox-title"></h2>
+					<span id="lightbox-date" class="artwork-date"></span>
+				</div>
+				<p id="lightbox-artist" class="artwork-credit"></p>
+				<p id="lightbox-caption" class="artwork-caption"></p>
+			</div>
+		</div>
+	</dialog>
 </Layout>
+
+<script>
+	const dialog = document.getElementById('artwork-lightbox') as HTMLDialogElement | null;
+	const closeBtn = document.getElementById('lightbox-close');
+	const imgEl = document.getElementById('lightbox-img') as HTMLImageElement | null;
+	const titleEl = document.getElementById('lightbox-title');
+	const dateEl = document.getElementById('lightbox-date');
+	const artistEl = document.getElementById('lightbox-artist');
+	const captionEl = document.getElementById('lightbox-caption');
+
+	document.querySelectorAll<HTMLButtonElement>('[data-preview-trigger]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			if (!dialog || !imgEl || !titleEl || !dateEl || !artistEl || !captionEl) return;
+
+			imgEl.src = btn.dataset.image ?? '';
+			imgEl.alt = btn.dataset.alt ?? '';
+			titleEl.textContent = btn.dataset.title ?? '';
+			dateEl.textContent = btn.dataset.date ?? '';
+			captionEl.textContent = btn.dataset.caption ?? '';
+
+			const artist = btn.dataset.artist ?? '';
+			const artistUrl = btn.dataset.artistUrl ?? '';
+			artistEl.replaceChildren();
+			if (artist) {
+				artistEl.append('Artist: ');
+				if (artistUrl) {
+					const link = document.createElement('a');
+					link.href = artistUrl;
+					link.target = '_blank';
+					link.rel = 'noopener noreferrer';
+					link.textContent = artist;
+					artistEl.append(link);
+				} else {
+					const span = document.createElement('span');
+					span.textContent = artist;
+					artistEl.append(span);
+				}
+				artistEl.hidden = false;
+			} else {
+				artistEl.hidden = true;
+			}
+
+			dialog.showModal();
+		});
+	});
+
+	closeBtn?.addEventListener('click', () => dialog?.close());
+
+	dialog?.addEventListener('click', (event) => {
+		if (event.target === dialog) {
+			dialog.close();
+		}
+	});
+</script>
 
 <style>
 	.page {
@@ -238,8 +333,8 @@ const formatDate = (date: Date) =>
 
 	.museum-grid {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 2.5rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2rem;
 	}
 
 	.artwork-card,
@@ -264,35 +359,67 @@ const formatDate = (date: Date) =>
 		height: 100%;
 	}
 
+	.artwork-trigger {
+		all: unset;
+		display: block;
+		cursor: zoom-in;
+	}
+
+	.artwork-trigger:focus-visible {
+		outline: 2px solid var(--text-ink);
+		outline-offset: -2px;
+	}
+
 	.artwork-frame {
+		position: relative;
 		background: var(--bg-mat);
-		padding: 1.25rem;
 		aspect-ratio: 4 / 3;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		overflow: hidden;
 		border-bottom: 1px solid var(--border-hairline);
 	}
 
 	.artwork-frame img {
 		width: 100%;
 		height: 100%;
-		object-fit: contain;
-		border-radius: 2px;
+		object-fit: cover;
+		transition: transform 0.35s ease;
+	}
+
+	.artwork-trigger:hover .artwork-frame img {
+		transform: scale(1.03);
+	}
+
+	.preview-pill {
+		position: absolute;
+		right: 0.75rem;
+		bottom: 0.75rem;
+		padding: 0.25rem 0.65rem;
+		border-radius: 999px;
+		background: rgba(24, 24, 27, 0.78);
+		color: #ffffff;
+		font-size: 0.74rem;
+		letter-spacing: 0.04em;
+		backdrop-filter: blur(4px);
+		opacity: 0.9;
+		transition: opacity 0.15s ease;
+	}
+
+	.artwork-trigger:hover .preview-pill {
+		opacity: 1;
 	}
 
 	.artwork-plaque {
-		padding: 1.25rem 1.4rem 1.4rem;
+		padding: 1.25rem 1.35rem 1.4rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
+		gap: 0.4rem;
 	}
 
 	.plaque-header {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: 0.75rem;
 		flex-wrap: wrap;
 	}
 
@@ -305,22 +432,23 @@ const formatDate = (date: Date) =>
 	}
 
 	.artwork-date {
-		font-size: 0.82rem;
+		font-size: 0.8rem;
 		color: var(--text-subtle);
 		white-space: nowrap;
 	}
 
 	.artwork-caption {
 		margin: 0;
-		font-size: 0.92rem;
+		font-size: 0.9rem;
 		color: var(--text-muted);
 		line-height: 1.55;
 	}
 
 	.artwork-credit {
-		margin: 0.25rem 0 0;
-		font-size: 0.82rem;
-		color: var(--text-subtle);
+		margin: 0;
+		font-size: 0.84rem;
+		font-weight: 500;
+		color: var(--text-ink);
 	}
 
 	.artwork-credit a {
@@ -450,7 +578,97 @@ const formatDate = (date: Date) =>
 		margin: 0;
 	}
 
+	/* Full-size Artwork Preview Lightbox */
+	.lightbox {
+		padding: 0;
+		border: 1px solid var(--border-hairline);
+		border-radius: 8px;
+		background: var(--bg-surface);
+		color: var(--text-ink);
+		max-width: min(920px, 92vw);
+		max-height: 90vh;
+		width: 100%;
+		overflow: hidden;
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+	}
+
+	.lightbox::backdrop {
+		background: rgba(24, 24, 27, 0.72);
+		backdrop-filter: blur(3px);
+	}
+
+	.lightbox-inner {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		max-height: 90vh;
+	}
+
+	.lightbox-close {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		z-index: 1;
+		width: 2.2rem;
+		height: 2.2rem;
+		border: 1px solid var(--border-hairline);
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.92);
+		color: var(--text-ink);
+		font-size: 1.35rem;
+		line-height: 1;
+		cursor: pointer;
+		display: grid;
+		place-items: center;
+	}
+
+	.lightbox-close:hover {
+		background: #ffffff;
+	}
+
+	.lightbox-media {
+		background: var(--bg-mat);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1.25rem;
+		max-height: 68vh;
+		overflow: hidden;
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.lightbox-media img {
+		max-width: 100%;
+		max-height: 63vh;
+		width: auto;
+		height: auto;
+		object-fit: contain;
+	}
+
+	.lightbox-info {
+		padding: 1.25rem 1.5rem 1.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.lightbox-header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.lightbox-title {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: 1.3rem;
+		font-weight: 400;
+	}
+
 	@media (max-width: 980px) {
+		.museum-grid,
 		.reference-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
@@ -470,10 +688,6 @@ const formatDate = (date: Date) =>
 		.reference-grid {
 			grid-template-columns: 1fr;
 			gap: 1.75rem;
-		}
-
-		.artwork-frame {
-			padding: 0.85rem;
 		}
 	}
 </style>
